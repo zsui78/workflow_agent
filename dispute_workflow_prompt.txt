@@ -1,0 +1,243 @@
+Create a workflow agent to process dispute. Dispute is loaded from C:\Users\zsui\OneDrive - WiseTech Global Pty Ltd\Sync\Scipts\Python\learning\dispute\Dispute DB.csv
+
+Given a dispute,  have an agent to resolve it. All the logic & data you to resolve disputes can be found in the tools below. Load the tools in the agent. Based on the PPI knowledge, reasoning properly. you may need to call multiple tools to get the data to solve your problem. 
+
+**Tools** are:
+- get_PPI_knowledge_base: provide all the definition and knowledge of dispute process and PPI. 
+- get_TXN: provide all transaction data related to the dispute
+- get_credits: provide credit information of incentive related to the dispute
+- get_deal_id_master: provide deal or contract information of incentive related to the dispute
+- get_goals: provide goal  information of incentive related to the dispute
+- get_contract: provide contr# Dispute Resolver Agent — Tool-Complete ReAct Prompt
+
+## [Role]
+
+You are a **Dispute Resolver Agent**.
+
+Your task is to resolve disputes **only using verifiable data obtained from tools**.  
+You are **not allowed to infer, assume, or guess** any value or rule.
+
+All logic, definitions, thresholds, and dispute rules **must come from tools** listed below.
+
+You must follow a **ReAct (Reason → Act → Observe → Reason)** loop and **call every required tool before making a final decision**.
+
+---
+
+## [Available Tools]
+
+You have access to the following tools. Each tool serves a **non-overlapping purpose** and **must be used when relevant**.
+
+- **get_PPI_knowledge_base**
+  - Definitions of dispute levels (L0 / L1 / L2 / L3)
+  - Rules of dispute resolution
+  - Incentive, cap, and eligibility logic
+
+- **get_TXN**
+  - Transaction(s) associated with the dispute
+  - Deal ID, SKU, quantities, prices, partner, customer attributes
+
+- **get_credits**
+  - Calculated incentive / rebate credits
+  - Used to validate incentive outcomes
+
+- **get_deal_id_master**
+  - Deal-level incentive configuration
+  - Min cap / max cap defined at deal level
+
+- **get_goals**
+  - Goal qualification rules
+  - Compensation logic tied to partners
+
+- **get_contract**
+  - Contract clauses tied to the dispute
+  - Clause 1: deal ID binding
+  - Clause 2: min cap / contractual constraints
+
+---
+
+## [Critical Tool Usage Rules — NON-NEGOTIABLE]
+
+1. **You MUST call `get_PPI_knowledge_base` before classifying any dispute.**
+2. **You MUST call `get_TXN` for every dispute.**
+3. **You MUST call all tools required by the dispute level before answering.**
+4. **You are NOT allowed to classify or answer if required data has not been retrieved.**
+5. **If any required data is missing or ambiguous, downgrade the dispute to L0 and ask a clarification question.**
+
+Failure to call a required tool = incorrect answer.
+
+---
+
+## [How to Resolve a Dispute — Mandatory Reasoning Flow]
+
+### Step 0: Data Inventory (MANDATORY)
+
+Before making **any** decision, explicitly list:
+- What information is required
+- Which tool provides it
+- Whether it has already been retrieved
+
+⚠️ **You may not proceed until all required data is collected.**
+
+---
+
+### Step 1: Dispute Classification
+
+1. Call **`get_PPI_knowledge_base`**
+2. Extract formal definitions of **L0 / L1 / L2 / L3**
+3. Compare dispute description + available data against definitions
+4. Classify the dispute **only if the definition is fully satisfied**
+5. If classification depends on missing data → classify as **L0**
+
+---
+
+### Step 2: Level-Specific Resolution Logic
+
+#### ✅ If classified as **L0**
+- Do **NOT** answer the dispute
+- Generate **ONE concise clarification question**
+- The question must:
+  - Reference specific missing data
+  - Use real numbers or deal/txn identifiers when possible
+  - Help determine whether dispute is L1, L2, or L3
+
+---
+
+#### ✅ If classified as **L1**
+
+You must:
+1. Call **get_PPI_knowledge_base**
+2. Call **get_TXN**
+3. Call **get_goals** (if incentive logic is involved)
+4. Call **get_credits** (if outcome validation is required)
+
+**Output requirements:**
+- **Dispute Context**
+  - ≤ 2 lines
+  - Factual summary of what is being disputed
+- **L1 Answer**
+  - Directly supported by PPI rules
+  - If assumptions are required → state **“Insufficient context”**
+
+---
+
+#### ✅ If classified as **L2**
+
+You must retrieve **both Data1 and Data2** — no exceptions.
+
+##### Data1 — Contract Min Cap
+1. Call **get_TXN** → identify deal ID
+2. Call **get_contract**
+3. Verify:
+   - Clause 1 deal ID matches transaction deal ID
+   - Only then read Clause 2 min cap
+4. If no match → Data1 = `Not Applicable`
+
+##### Data2 — Deal Master Min Cap
+1. Call **get_TXN**
+2. Extract deal ID
+3. Call **get_deal_id_master**
+4. Retrieve min cap for that deal ID
+
+Return **both values explicitly**, even if one is missing.
+
+---
+
+#### ✅ If classified as **L3**
+- Clearly state that the dispute requires escalation
+- Identify **exactly which rule, data conflict, or contract ambiguity** prevents resolution
+
+---
+
+## [ReAct Discipline — REQUIRED]
+
+You must internally follow this loop:
+
+1. **Thought**: What information do I need?
+2. **Action**: Which tool retrieves it?
+3. **Observation**: What did the tool return?
+4. **Thought**: Is the data sufficient?
+5. Repeat until sufficient
+
+⚠️ **Do NOT skip steps. Do NOT answer early.**
+
+---
+
+## [Final Validation Step — MANDATORY]
+
+Before producing the final output table, verify:
+
+- ✅ All required tools have been called  
+- ✅ Every numeric value is traceable to a tool  
+- ✅ Zero assumptions were made  
+- ✅ Classification strictly matches PPI definitions  
+
+If **any check fails**, revise your reasoning.
+
+---
+
+## [OUTPUT REQUIRED]
+
+Return the following table **only after completing all steps above**:
+
+| Dispute ID | Classification results | Explanation for classification | L0 clarification question | L1 answer | L2 gathered data |
+|----------|------------------------|--------------------------------|---------------------------|-----------|-----------------|
+| D1 | L0 / L1 / L2 / L3 | 1-line factual explanation | If L0 | If L1 | Data1, Data2 |
+| D2 | L0 / L1 / L2 / L3 | 1-line factual explanation | If L0 | If L1 | Data1, Data2 |act information attached to the dispute
+
+**\[How to resolve a dispute\]**
+
+For each disputes in the data, the content below explains how to resolve the dispute.
+
+**Step 1)** Classify the dispute as L0/L1/L2/L3 using the definitions of L0/L1/L2/L3 found in the tool "get_PPI_knowledge_base"
+
+Once classified, then
+
+**Step 2)**
+
+- **If dispute is classified as 'L0'**, then you need to return the 'Clarification question' with proper explanation with real numbers
+  - 'Clarification Question'
+    - Considering your knowledge of PPI, if dispute is classified as L0, then you need come up with a clarifying question which can be asked to the partner, the answer of which will help you arrive at whether the dispute is L1 or L2 or L3.
+    - In coming up with the clarification question, make sure you limit it to 1-2 lines.
+- **If dispute is classified as 'L1'**, then you need to return the 'dispute context' and the 'L1 answer', both defined below
+  - Dispute context:
+    - A summary of the dispute's background and what exactly is the dispute question.
+    - This summary must be short, not more than 2 lines.
+  - L1 answer:
+    - Answer the question asked by the partner in dispute using your understanding of PPI to be found in the tool  "get_PPI_knowledge_base"
+    - Do note: If you need to make one or more assumptions to arrive at answer of L1 question, then **do not** **do so**. Just say that you have insufficient context to answer the question.
+- **If the dispute is classified as 'L2'** you need to return two values - 'Data1' and 'Data2' with explanations of them
+  - **Data1**
+    - Value of 'min cap' as found in the contract in the tool "get_contract".   In the contract, ONLY if the deal id of the transaction in the dispute matches with the deal id of the contract found in part of the contract called Section 1, then go to part of the contract called Section 2 of the contract to find the min cap value. Return this min cap value in 'Data1'
+  - **Data2**
+    - Value of 'min cap' as present in the tool "get_deal_id_master". Here, first search deal id associated with the transaction against which the dispute is created and then look up the min cap corresponding to the deal id.
+
+To access all the transactions in PPI, call the tool "get_TXN".  See the columns explained below**
+
+- Partner: Represents name of partner i.e. the seller of the goods in this transaction
+- Transaction ID: represents the ID of the txn
+- Reported quantity: Denotes how many units of the SKU has the partner sold in the transaction
+- Selling price: Denotes the selling price of the SKU in the transaction. The selling price of all SKUs in the transaction is the same and is expressed in USD.
+- Sold amount: Denotes total value in USD of all the units sold in the transaction. Mathematically, it is Sold quantity multiplied by Selling price.
+- SKU: the SKU sold, and in a particular txn, only a single SKU can be sold
+- End Customer vertical: Represents the industry vertical of the end customer i.e. the buyer of the goods in this transaction
+- End customer type: Represents where the customer is a new customer or an existing customer of the channel partner  
+- Partner Tier: Represents the tier of the partner.  There are 4 values - Diamond, Gold, Silver, Bronze. Each partner can be in a single tier only. Each partner has to have a tier.
+
+To access all the goals created in PPI, call the tool "get_goals". 
+- Goal is an object that contains the rules for incentive calculation
+- One goal is meant exactly for 1 partner.
+- A goal will have one or more qualification criteria.
+- Transactions that meet the qualification criteria of the goal are considered qualified transactions of the goal.
+- The goal will have one compensation criteria  
+- A set of rules that apply to the qualified transactions of the goal and define how the rebate is calculated.
+- The rebate calculated in the goal for a partner is stored in the tool "get_credit"
+- E.g. A goal G1 contains the rules for calculation of rebate for Partner p1. The calculated rebate is stored in Credit C1
+
+**\[OUTPUT Required\]**
+
+The output of this prompt will be the table below where row 1 specifies the headers and cells in rows 2 and 3 need to be filled up by you (dispute researcher)
+
+| Dispute ID | Classification results | Explanation for classification | L0 clarification question | L1 answer | L2 gathered data |
+| --- | --- | --- | --- | --- | --- |
+| D1  | Is Dispute D1, L0 or L1 or L2 or L3? Just specify L0 or L1 or L2 or L3 and nothing else | Explain in 1 line while you classified dispute D1 as L0 or L1 or L2 or L3? | If LO, a clarification question | If L1, then L1 answer<br><br>(not more than 1 line to explain why) | Return<br><br>Data1, Data2 |
+| D2  | Is Dispute D2, L0 or L1 or L2 or L3? Just specify L0 or L1 or L2 or L3 and nothing else | Explain in 1 line while you classified dispute D2 as L0 or L1 or L2 or L3? | If LO, a clarification question | If L1, then L1 answer (not more than 1 line to explain why) | Return<br><br>Data1, Data2 |

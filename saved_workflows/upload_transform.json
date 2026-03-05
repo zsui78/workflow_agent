@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "START",
+      "position": {
+        "x": 107,
+        "y": 151
+      },
+      "data": {
+        "content": "START",
+        "kind": "system"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "top",
+      "connectable": false,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "END",
+      "position": {
+        "x": 700,
+        "y": 150
+      },
+      "data": {
+        "content": "END",
+        "kind": "system"
+      },
+      "node_type": null,
+      "source_position": "bottom",
+      "target_position": "left",
+      "connectable": false,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "load data",
+      "position": {
+        "x": 255,
+        "y": 148
+      },
+      "data": {
+        "content": "Process: load data",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "uploaded_df.query('region==\"NA\" and demand>990')",
+        "system_prompt": null,
+        "tools": null,
+        "http_method": "GET",
+        "file_path": "",
+        "upload_api_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQcl3bRCAT-9dTX3ocjatwAJIh8VGAdkRyjntA2Ojui3roqBthhitzgRpW0-8YqWZKBAKbUaFrxFE_r/pub?gid=0&single=true&output=csv",
+        "upload_api_key": ""
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "transformation",
+      "position": {
+        "x": 435.00000000000006,
+        "y": 145
+      },
+      "data": {
+        "content": "Process: transformation",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "pd.concat([df, uploaded_df.query('region==\"AP\"')], ignore_index=True)\n\n\n\n",
+        "system_prompt": null,
+        "tools": null,
+        "file_path": "C:\\Users\\zsui\\Downloads\\decision tree example - Sheet1 (1).csv",
+        "upload_api_url": "",
+        "upload_api_key": ""
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    }
+  ],
+  "edges": [
+    {
+      "id": "st-flow-edge_START-load data",
+      "source": "START",
+      "target": "load data",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_load data-transformation",
+      "source": "load data",
+      "target": "transformation",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_transformation-END",
+      "source": "transformation",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    }
+  ]
+}

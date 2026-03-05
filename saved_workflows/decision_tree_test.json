@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "START",
+      "position": {
+        "x": 82,
+        "y": 156
+      },
+      "data": {
+        "content": "START"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "top",
+      "connectable": false,
+      "deletable": false,
+      "selectable": false
+    },
+    {
+      "id": "END",
+      "position": {
+        "x": 1361.7055170554272,
+        "y": 185.811456140098
+      },
+      "data": {
+        "content": "END"
+      },
+      "node_type": null,
+      "source_position": "bottom",
+      "target_position": "left",
+      "connectable": false,
+      "deletable": false,
+      "selectable": false
+    },
+    {
+      "id": "load data",
+      "position": {
+        "x": 189,
+        "y": 153
+      },
+      "data": {
+        "content": "Process: load data",
+        "kind": "process",
+        "process_mode": "api",
+        "api_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQcl3bRCAT-9dTX3ocjatwAJIh8VGAdkRyjntA2Ojui3roqBthhitzgRpW0-8YqWZKBAKbUaFrxFE_r/pub?gid=0&single=true&output=csv",
+        "api_key": "",
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "http_method": "GET",
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "add proj_inv",
+      "position": {
+        "x": 351,
+        "y": 151
+      },
+      "data": {
+        "content": "Process: add proj_inv",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "df.eval('proj_inv=inv+supply-demand')",
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "split region",
+      "position": {
+        "x": 559.594271929951,
+        "y": 127.64823635493738
+      },
+      "data": {
+        "content": "Condition: split region",
+        "kind": "condition",
+        "process_mode": null,
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "condition_mode": "split",
+        "condition_expr": "data[\"region\"]=='NA'",
+        "true_target": "demand>inv",
+        "false_target": "demand<0.8*inv"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "demand>inv",
+      "position": {
+        "x": 775.0000000000001,
+        "y": 55.999999999999986
+      },
+      "data": {
+        "content": "Condition: demand>inv",
+        "kind": "condition",
+        "process_mode": null,
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "condition_mode": "split",
+        "condition_expr": "data[\"demand\"]>data[\"inv\"]",
+        "true_target": "order",
+        "false_target": "nothing"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "demand<0.8*inv",
+      "position": {
+        "x": 719.0806150099294,
+        "y": 269.5949351850518
+      },
+      "data": {
+        "content": "Condition: demand<0.8*inv",
+        "kind": "condition",
+        "process_mode": null,
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "condition_mode": "split",
+        "condition_expr": "data[\"demand\"]<0.8*data[\"inv\"]",
+        "true_target": "nothing1",
+        "false_target": "promotion"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "order",
+      "position": {
+        "x": 978.0000000000001,
+        "y": -3.000000000000025
+      },
+      "data": {
+        "content": "Process: order",
+        "kind": "process",
+        "process_mode": "function",
+        "api_url": null,
+        "api_key": null,
+        "function_name": "make_order",
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "nothing",
+      "position": {
+        "x": 976.0000000000001,
+        "y": 101
+      },
+      "data": {
+        "content": "Process: nothing",
+        "kind": "process",
+        "process_mode": "function",
+        "api_url": null,
+        "api_key": null,
+        "function_name": "do_nothing",
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "nothing1",
+      "position": {
+        "x": 975.0000000000001,
+        "y": 226.00000000000003
+      },
+      "data": {
+        "content": "Process: nothing1",
+        "kind": "process",
+        "process_mode": "function",
+        "api_url": null,
+        "api_key": null,
+        "function_name": "do_nothing",
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "promotion",
+      "position": {
+        "x": 967.9187217349702,
+        "y": 329.4596924950354
+      },
+      "data": {
+        "content": "Process: promotion",
+        "kind": "process",
+        "process_mode": "function",
+        "api_url": null,
+        "api_key": null,
+        "function_name": "run_promotion",
+        "transform_expr": null,
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "insert action",
+      "position": {
+        "x": 457,
+        "y": 267
+      },
+      "data": {
+        "content": "Process: insert action",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "df.eval('action=\"\"')",
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "order agent",
+      "position": {
+        "x": 1143.2011457068156,
+        "y": -4.596924950353781
+      },
+      "data": {
+        "content": "Agent: order agent",
+        "kind": "agent",
+        "process_mode": null,
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": "Based on the supply chain in the table below, propose a order recommendation in one sentence. ",
+        "tools": [],
+        "add_data": "Yes",
+        "process_spec": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    }
+  ],
+  "edges": [
+    {
+      "id": "st-flow-edge_START-load data",
+      "source": "START",
+      "target": "load data",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_load data-add proj_inv",
+      "source": "load data",
+      "target": "add proj_inv",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_split region-demand>inv",
+      "source": "split region",
+      "target": "demand>inv",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "True",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_demand>inv-order",
+      "source": "demand>inv",
+      "target": "order",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "True",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_demand>inv-nothing",
+      "source": "demand>inv",
+      "target": "nothing",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "False",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_demand<0.8*inv-nothing1",
+      "source": "demand<0.8*inv",
+      "target": "nothing1",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "True",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_demand<0.8*inv-promotion",
+      "source": "demand<0.8*inv",
+      "target": "promotion",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "False",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_nothing1-END",
+      "source": "nothing1",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_promotion-END",
+      "source": "promotion",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_split region-demand<0.8*inv",
+      "source": "split region",
+      "target": "demand<0.8*inv",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "False",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_add proj_inv-insert action",
+      "source": "add proj_inv",
+      "target": "insert action",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_insert action-split region",
+      "source": "insert action",
+      "target": "split region",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_order-order agent",
+      "source": "order",
+      "target": "order agent",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_order agent-END",
+      "source": "order agent",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_nothing-END",
+      "source": "nothing",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    }
+  ]
+}

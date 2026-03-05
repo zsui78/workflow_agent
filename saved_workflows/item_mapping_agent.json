@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "START",
+      "position": {
+        "x": 50,
+        "y": 150
+      },
+      "data": {
+        "content": "START",
+        "kind": "system"
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "top",
+      "connectable": false,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "END",
+      "position": {
+        "x": 717.6776695296637,
+        "y": 153.53553390593274
+      },
+      "data": {
+        "content": "END",
+        "kind": "system"
+      },
+      "node_type": null,
+      "source_position": "bottom",
+      "target_position": "left",
+      "connectable": false,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "data filter",
+      "position": {
+        "x": 394,
+        "y": 161
+      },
+      "data": {
+        "content": "Process: data filter",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "df.query('Retailer_Item_Key==553467836 or Retailer_Item_Key==553483347')",
+        "system_prompt": null,
+        "tools": null,
+        "file_path": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "mapping agent",
+      "position": {
+        "x": 544.4543648263007,
+        "y": 161.31370849898477
+      },
+      "data": {
+        "content": "Agent: mapping agent",
+        "kind": "agent",
+        "process_mode": null,
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": null,
+        "system_prompt": "you are the item mapping agent. For each retailer item in the table below, find the top 2 similar brandowner item for item descriptions retrieved from RAG using tool \"retriever_tool\", and give the confidence score. Create a table with 5 fields (Retailer SKU, Retailer desc, Brandowner SKU, Brandowner desc, Confidence score).\n\nIn description of retailer description, acronyms are often used, and often by removing vowels. For example saltwater may become sltwtr. ",
+        "tools": [
+          "retriever_tool"
+        ],
+        "add_data": "Yes",
+        "process_spec": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    },
+    {
+      "id": "load data",
+      "position": {
+        "x": 170,
+        "y": 154
+      },
+      "data": {
+        "content": "Process: load data",
+        "kind": "process",
+        "process_mode": "data_transformation",
+        "api_url": null,
+        "api_key": null,
+        "function_name": null,
+        "transform_expr": "",
+        "file_path": "C:\\Users\\zsui\\OneDrive - WiseTech Global Pty Ltd\\Sync\\ProductManagement\\Research\\Item mapping\\sample_retailer.csv",
+        "upload_api_url": "",
+        "upload_api_key": "",
+        "system_prompt": null,
+        "tools": null
+      },
+      "node_type": null,
+      "source_position": "right",
+      "target_position": "left",
+      "connectable": true,
+      "deletable": true,
+      "selectable": true
+    }
+  ],
+  "edges": [
+    {
+      "id": "st-flow-edge_data filter-mapping agent",
+      "source": "data filter",
+      "target": "mapping agent",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_mapping agent-END",
+      "source": "mapping agent",
+      "target": "END",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_START-load data",
+      "source": "START",
+      "target": "load data",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    },
+    {
+      "id": "st-flow-edge_load data-data filter",
+      "source": "load data",
+      "target": "data filter",
+      "source_handle": null,
+      "target_handle": null,
+      "data": null,
+      "edge_type": null,
+      "animated": false,
+      "label": "",
+      "deletable": false
+    }
+  ]
+}

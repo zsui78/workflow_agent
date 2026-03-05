@@ -1,0 +1,16 @@
+##workflow 1 prompt##
+First upload data from C:\Users\zsui\Downloads\decision tree example - Sheet1 (1).csv, and filter the data for demand>990, 
+then for the df, add a column of proj_inv=inv+supply-demand
+then add another empty column 'action'
+then split the data based on the condition of region=='NA'
+For the NA region, split the data based on condition proj_inv<0. If proj_inv<0 then set action='make an order', otherwise, set action='no action'
+For the non NA region, split the data based on condition inv. If inv>0, then set action='no action', otherwise, set action='make an order'
+
+##workflow 2 prompt##
+load dispute data from C:\Users\zsui\OneDrive - WiseTech Global Pty Ltd\Sync\Scipts\Python\learning\dispute\Dispute DB.csv. call the agent to summarize the dispute data. 
+
+add a process to filter the data for Transaction ID=="T1"
+
+
+##workflow 3 prompt##
+load data from C:\Users\zsui\Downloads\decision tree example - Sheet1 (1).csv, add a column of proj_inv=inv+supply-demand. Add an new column called "action". For the following process, check the image uploaded. build the workflow use the same tree structure with condition nodes to split data
